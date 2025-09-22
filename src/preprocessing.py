@@ -7,8 +7,10 @@ from sklearn.ensemble import RandomForestClassifier
 import joblib
 import os
 
-PROCESSED_DATA_PATH = "../data/processed/"
-MODELS_PATH = "../data/models/"
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+PROCESSED_DATA_PATH = os.path.join(PROJECT_ROOT, "data", "processed")
+MODELS_PATH = os.path.join(PROJECT_ROOT, "data", "models")
 
 def load_raw_data():
     X = pd.read_csv(os.path.join(PROCESSED_DATA_PATH, "secom_cleaned.data"), sep="\\s+", header=None)
@@ -90,6 +92,10 @@ def process_and_save_data():
     y_test.to_csv(os.path.join(PROCESSED_DATA_PATH, "y_test.csv"), index=False)
     
     print("\nPreprocessing complete. All files saved to:", PROCESSED_DATA_PATH)
+    print("\nDataset Shapes")
+    print(f"Training set:   {X_train_reduced.shape}, {y_train.shape}")
+    print(f"Validation set: {X_val_reduced.shape}, {y_val.shape}")
+    print(f"Test set:       {X_test_reduced.shape}, {y_test.shape}")
     
     return X_train_reduced, y_train, X_val_reduced, y_val, X_test_reduced, y_test
 
