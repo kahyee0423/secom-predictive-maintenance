@@ -21,7 +21,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 PROCESSED_DATA_PATH = os.path.join(PROJECT_ROOT, "data", "processed")
 MODELS_PATH = os.path.join(PROJECT_ROOT, "data", "models")
-RESULTS_FILE = os.path.join(PROCESSED_DATA_PATH, "exp_results.json")
+RESULTS_FILE = os.path.join(PROCESSED_DATA_PATH, "train_results.json")
 HISTORY_FILE = os.path.join(MODELS_PATH, "nn_history.json")
 
 def log_results(file_path, name, report, best_threshold=None,
