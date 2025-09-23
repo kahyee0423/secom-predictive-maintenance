@@ -19,6 +19,17 @@ The project is modular, so each step can be reused or replaced independently.
 
 ---
 
+## Table of Contents
+- [Overview](#overview)
+- [Data](#data)
+- [Preprocessing Pipeline](#preprocessing-pipeline)
+- [Model Training](#model-training-trainpy)
+- [Evaluation and Results](#evaluation-and-results)
+- [Weaknesses of SECOM Dataset Analysis](#weaknesses-of-secom-dataset-analysis)
+- [Making Predictions](#making-predictions-predictpy)
+
+---
+
 ## Data
 
 The project uses the **SECOM dataset**:
@@ -30,7 +41,7 @@ The project uses the **SECOM dataset**:
   <br> 2. **High dimensionality** with 590 sensor features
   <br> 3. **Missing values** in several features
   <br> 4. **Noisy sensor data**
-  <br> 5. **Highly correlated features**  
+  <br> 5. **Highly correlated features** 
 ---
 
 ## Preprocessing Pipeline
@@ -91,6 +102,77 @@ The table below summarizes the evaluation metrics for all trained models on the 
 
 - Conclusion: **XGBoost** is marked as the best model based on a weighted combination of F1-score (minority class) and ROC-AUC.  
 - Minor class prediction remains challenging due to dataset imbalance.  
+
+---
+
+# Weaknesses of SECOM Dataset Analysis
+
+This analysis provides a comparative evaluation of **RandomForest**, **XGBoost**, and **Neural Network** models for the SECOM dataset. However, there are several weaknesses that should be considered for future improvements.
+
+---
+
+## Data-related Weaknesses
+
+- **Class Imbalance**  
+  The SECOM dataset is highly imbalanced, with significantly more "pass" instances than "fail" instances.  
+  - Standard accuracy can be misleading, as a model predicting only the majority class could appear highly accurate but would be practically useless.  
+  - Metrics like precision, recall, and F1-score are provided, but the analysis does not specify any techniques to handle the imbalance, such as **SMOTE**, undersampling, or using **class weights** during model training.
+
+- **High Dimensionality and Feature Redundancy**  
+  - The dataset contains **590 sensor measurements**, which increases model complexity and the risk of overfitting.  
+  - The analysis does not indicate whether **feature selection** or **dimensionality reduction** techniques (e.g., PCA) were applied to remove irrelevant or redundant features.
+
+- **Missing Values**  
+  - SECOM contains a significant amount of missing data.  
+  - The notebook does not specify how missing values were handled (e.g., mean, median, or advanced imputation methods), which could significantly impact model performance.
+
+---
+
+## Model Evaluation Weaknesses
+
+- **Reliance on Overall Metrics**  
+  - The comparison focuses on overall accuracy, precision, recall, and F1-score.  
+  - For imbalanced datasets, evaluating **minority class performance** (the "fail" instances) is crucial.  
+  - Confusion matrices indicate that while models predict the majority class well, they struggle to correctly identify minority instances.
+
+- **Misleading AUC-ROC**  
+  - ROC-AUC scores can be overly optimistic due to class imbalance.  
+  - High AUC may be achieved even with poor minority class performance because the large number of true negatives dominates the metric.  
+  - **Precision-Recall (PR) curves** and **PR-AUC** are generally more informative for imbalanced classification tasks.
+
+- **Lack of Cross-Validation**  
+  - The analysis is based on a single train-test split.  
+  - Without cross-validation, the stability and generalizability of results cannot be reliably assessed.
+
+- **Neural Network Training Instability**  
+  - Validation accuracy fluctuates significantly across epochs.  
+  - Validation performance is sometimes much lower than training accuracy, suggesting potential overfitting or unstable training.
+
+---
+
+## Interpretation and Reporting Weaknesses
+
+- **Insufficient Detail on "Best Model"**  
+  - XGBoost is labeled as the "best_model" based on the highest combined score.  
+  - There is no clear definition or justification of how the **combined_score** is calculated.  
+  - Ideally, the choice of the "best" model should consider the business problem and relative costs of **false positives vs false negatives**.
+
+- **Inconsistent Version Warning**  
+  - Warning:  
+    ```
+    InconsistentVersionWarning: Trying to unpickle estimator DecisionTreeClassifier from version 1.7.1 when using version 1.5.1
+    ```  
+  - Suggests potential environment issues. While not directly impacting results, it raises concerns about reproducibility.
+
+---
+
+## Summary
+
+While this notebook provides a preliminary comparison of different models, a more rigorous analysis should include:
+
+- Explicit strategies to address SECOM dataset challenges (imbalance, high dimensionality, missing values).  
+- Nuanced evaluation of **minority class performance**.  
+- Greater transparency in methodology and reporting.
 
 ---
 
