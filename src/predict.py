@@ -6,12 +6,13 @@ import json
 import os
 import argparse 
 
-MODELS_PATH = "../data/models/"
-PROCESSED_DATA_PATH = "../data/processed/"
-RESULTS_FILE = os.path.join(PROCESSED_DATA_PATH, "experiment_results.json")
+MODELS_PATH = "data/models/"
+PROCESSED_DATA_PATH = "data/processed/"
+RESULTS_FILE = os.path.join(PROCESSED_DATA_PATH, "train_results.json")
 SCALER_PATH = os.path.join(MODELS_PATH, "minmax_scaler.pkl")
 SELECTOR_PATH = os.path.join(MODELS_PATH, "feature_selector.pkl")
 MASTER_COLS_PATH = os.path.join(PROCESSED_DATA_PATH, "x_train.csv")
+PREDICTIONS_JSON = os.path.join(PROCESSED_DATA_PATH, "predict_results.json")
 
 def find_best_model():
     try:
@@ -20,14 +21,25 @@ def find_best_model():
     except FileNotFoundError:
         print(f"Error: Results file not found at {RESULTS_FILE}")
         return None, None
+    except json.JSONDecodeError:
+        print(f"Error: Results file {RESULTS_FILE} is not valid JSON.")
+        return None, None
 
-    best_model_info = next((r for r in results if r.get("best_model")), None)
+    # Handle both list-style and dict-style results
+    best_model_info = None
+    if isinstance(results, list):
+        best_model_info = next((r for r in results if r.get("best_model")), None)
+    elif isinstance(results, dict):
+        model_name = results.get("best_model")
+        if model_name:
+            best_model_info = {"model": model_name}
 
     if not best_model_info:
         print("Error: No 'best_model' found in the results file. Please run training.")
         return None, None
 
     model_name = best_model_info["model"]
+
     if model_name == "NeuralNetwork":
         model_path = os.path.join(MODELS_PATH, "nn_model.keras")
     elif model_name == "XGBoost":
@@ -65,7 +77,7 @@ def predict(input_data: pd.DataFrame):
     original_cols = [i for i in range(input_data.shape[1])]
     data_scaled_df = pd.DataFrame(data_scaled, columns=original_cols)
     data_selected = selector.transform(data_scaled_df)
-    selected_feature_names = data_scaled_df.columns[selector.get_support()]
+    selected_feature_names = [str(c) for c in data_scaled_df.columns[selector.get_support()]]
     data_selected_df = pd.DataFrame(data_selected, columns=selected_feature_names)
     data_final = data_selected_df[master_cols]
     print("Preprocessing complete.")
@@ -85,12 +97,30 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     try:
-        new_data = pd.read_csv(args.input_csv, header=None)
+        new_data = pd.read_csv(args.input_csv)
+        try:
+            new_data.columns = new_data.columns.astype(str)
+        except ValueError:
+            new_data.columns = list(range(new_data.shape[1]))
         final_predictions = predict(new_data)
+
         print("\n--- Prediction Results ---")
+        results_list = []
         for i, p in enumerate(final_predictions):
             result = "FAIL" if p == 1 else "PASS"
             print(f"Sample {i+1}: Prediction = {p} ({result})")
+            results_list.append({
+                "sample": i + 1,
+                "prediction": int(p),
+                "label": result
+            })
+
+        # Save predictions to JSON only
+        os.makedirs(PROCESSED_DATA_PATH, exist_ok=True)
+        with open(PREDICTIONS_JSON, "w") as f:
+            json.dump(results_list, f, indent=4)
+
+        print(f"\nSaved predictions to: {PREDICTIONS_JSON}")
 
     except FileNotFoundError as e:
         print(f"Error: A required file was not found. {e}")
