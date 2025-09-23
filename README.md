@@ -103,15 +103,15 @@ This project predicts failures in semiconductor manufacturing processes using ma
 
 **Data-related**:
 
-- Class imbalance: Majority class dominates; metrics may be misleading  
-- High dimensionality: Risk of overfitting; feature reduction may help  
+- Class imbalance: Majority class dominates, metrics may be misleading  
+- High dimensionality: Risk of overfitting, feature reduction may help  
 - Missing values: Handling method may impact performance  
 
 **Model Evaluation**:
 
 - Reliance on overall metrics can hide minority class performance issues  
-- ROC-AUC may be overly optimistic; PR-AUC preferred for imbalanced datasets  
-- Single train-test split limits generalizability; cross-validation recommended  
+- ROC-AUC may be overly optimistic, PR-AUC preferred for imbalanced datasets  
+- Single train-test split limits generalizability, cross-validation recommended  
 - Neural network shows unstable validation performance, suggesting overfitting  
 
 **Reporting**:
@@ -140,3 +140,4 @@ This project predicts failures in semiconductor manufacturing processes using ma
 
 ```bash
 python src/predict.py path/to/new_data.csv
+
