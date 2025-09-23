@@ -41,7 +41,7 @@ The project uses the **SECOM dataset**:
 - Remove duplicate rows  
 - Save cleaned features and labels to `data/processed/`  
 
-### Scaling & Feature Selection (`preprocess.py`)
+### Scaling & Feature Selection (`preprocessing.py`)
 
 - Split data: 70% train, 10% validation, 20% test  
 - Scale features using `MinMaxScaler`  
@@ -96,3 +96,4 @@ The models were evaluated using **precision, recall, F1-score, ROC-AUC, PR-AUC**
 
 ```bash
 python src/predict.py path/to/new_data.csv
+
