@@ -1,0 +1,29 @@
+For my machine learning project, I worked on the SECOM dataset, which is a highly imbalanced semiconductor manufacturing dataset. 
+The challenge was that defective cases were much fewer than normal cases, so simply optimizing for accuracy would not capture the minority class well.
+
+I designed a full pipeline starting from data cleaning, preprocessing, feature correlation analysis, and then applied SMOTE to balance the classes. 
+After that, I experimented with multiple models — Random Forest, XGBoost and a Neural Network.
+
+The Random Forest and XGBoost models achieved very high accuracy, around 93%, 
+but they failed to detect most of the defective cases, with recall as low as 5%. 
+On the other hand, my Neural Network achieved slightly lower overall accuracy at 86%, 
+but it was able to improve recall for defective cases to about 19%.
+
+In the end, I selected the Neural Network as the best model because for this problem, 
+recall on the minority class is more important than overall accuracy — missing a defect is more costly than having a few false alarms.
+
+If I had more time, I would further improve this by tuning thresholds, exploring cost-sensitive learning, 
+or trying focal loss to handle imbalance more effectively.
+
+Overall, this project taught me how to build a complete ML workflow, evaluate models beyond accuracy, 
+and make trade-off decisions in real-world imbalanced datasets.
+
+
+
+My experimental results, which showed a significant trade-off between precision and recall, 
+are consistent with published findings on the SECOM dataset. While tree-based models like Random Forest and XGBoost achieved high precision, 
+they suffered from extremely low recall (under 5% in my pipeline), making them unsuitable for a use case where missing defects is costly. 
+My Neural Network model, while having lower precision, achieved a recall of approximately 24%, 
+which was 5 times higher and more aligned with the business objective. 
+This outcome is comparable to the performance of standard models in formal studies, 
+which also highlight the difficulty of achieving high recall on this dataset.
