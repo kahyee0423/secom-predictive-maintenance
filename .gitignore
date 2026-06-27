@@ -1,7 +1,3 @@
-data/raw/*
-data/processed/*
-data/models/*
-data/experiment/*
 !data/raw/secom/*.names   # keep metadata
 
 __pycache__/
